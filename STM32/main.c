@@ -22,7 +22,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define n 2
-#define MAX_STEPS 100 // (tf-t0)/h + 1 = 401
+#define z 401 // (tf - t0) / h + 1 = (20 - 0) / 0.05 + 1 = 401
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -35,17 +35,17 @@ TIM_HandleTypeDef htim1;
 
 /* USER CODE BEGIN PV */
 float h = 0.05f;
-int t0 = 0;
-int tf = 20;
-int x1 = 4;
-int x2 = 6;
-int c = 7;
-int k = 4;
-int m = 3;
+float t0 = 0.0f;
+float tf = 20.0f;
+float x1 = 4.0f;
+float x2 = 6.0f;
+float c = 7.0f; //amortiguador
+float k = 4.0f; //resorte
+float m = 3.0f; //masa
 
-// ARREGLOS MOVIDOS AQUÍ PARA EVITAR STACK OVERFLOW
-float t[MAX_STEPS];
-float X[n][MAX_STEPS];
+// ARREGLOS GLOBALES (Usando z como macro para evitar Stack Overflow)
+float t[z];
+float X[n][z];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -70,10 +70,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  float z = 100; //((float)(tf - t0) / h) + 1.0f;
-  int I = (int)z;
+  int I = z; // Variable para el bucle
 
-  // Estas matrices son pequeñas (2x2 y 2x1), pueden quedarse locales sin problema.
   float A[n][n];
   float X0[n][1];
   float AX0[n][1];
@@ -110,18 +108,18 @@ int main(void)
   HAL_TIMEx_PWMN_Start_IT(&htim1, TIM_CHANNEL_3);
 
   // Condiciones iniciales
-  t[0] = (float)t0;
-  X[0][0] = (float)x1;
-  X[1][0] = (float)x2;
+  t[0] = t0;
+  X[0][0] = x1;
+  X[1][0] = x2;
 
-  X0[0][0] = (float)x1;
-  X0[1][0] = (float)x2;
+  X0[0][0] = x1;
+  X0[1][0] = x2;
 
   // Sistema
   A[0][0] = 0.0f;
   A[0][1] = 1.0f * h;
-  A[1][0] = (-(float)k / (float)m) * h;
-  A[1][1] = (-(float)c / (float)m) * h;
+  A[1][0] = (-k / m) * h;
+  A[1][1] = (-c / m) * h;
 
   for (int i = 0; i < I - 1; i++) {
       mulmat(A, X0, AX0);
@@ -134,8 +132,6 @@ int main(void)
       }
   }
 
-  // AQUÍ PUEDES PONER UN BREAKPOINT
-  int fin_simulacion = 1;
   /* USER CODE END 2 */
 
   /* Infinite loop */
