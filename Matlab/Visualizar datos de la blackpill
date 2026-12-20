@@ -1,0 +1,33 @@
+clear; clc; close all;
+
+% Para ver tu puerto: serialportlist("available")
+puerto = "COM5";                 % cámbialo por el tuyo
+s = serialport(puerto, 115200);  % la velocidad no importa en USB-CDC
+configureTerminator(s, "CR/LF");
+flush(s);
+
+% Gráfica
+figure;
+l1 = animatedline('Color', 'b');
+hold on;
+l2 = animatedline('Color', 'r');
+legend('enviado', 'recibido');
+xlabel('muestra'); grid on;
+
+% Señal de inicio (la que espera la placa A)
+write(s, "a", "char");
+
+k = 0;
+while k < 100                       % número de datos a graficar
+    linea = readline(s);            % lee una línea: "5,15"
+    datos = str2double(split(linea, ","));
+    if any(isnan(datos))            % ignora líneas raras, como "sin respuesta"
+        continue;
+    end
+    k = k + 1;
+    addpoints(l1, k, datos(1));
+    addpoints(l2, k, datos(2));
+    drawnow limitrate
+end
+
+clear s    % libera el puerto
