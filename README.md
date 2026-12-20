@@ -11,4 +11,4 @@ Para programar el STM32 F411CEU6 se necesitan dos aplicaciones:
 
 - Si abres el .ioc abre el CubeMX, para acceder más rápido a la configuración del micro. Todo lo demás no lo vamos a tocar.
   
-*Descarga las ultimas versiones de los programas para no tener fallas.
+*Descargar STM32CubeIDE 2.1.1.
